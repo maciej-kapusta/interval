@@ -51,12 +51,13 @@ func parseArgs(args []string) (Config, error) {
 	fs := flag.NewFlagSet("interval", flag.ContinueOnError)
 
 	var rounds int
-	var work, rest, prep durationFlag
+	var work, rest durationFlag
+	prep := durationFlag{value: 5 * time.Second}
 
 	fs.IntVar(&rounds, "rounds", 0, "Number of workout rounds (mandatory, > 0)")
 	fs.Var(&work, "work", "Work duration per round, e.g. 30s or 30 (mandatory, > 0)")
 	fs.Var(&rest, "rest", "Rest duration between rounds, e.g. 15s or 15 (default 0)")
-	fs.Var(&prep, "prep", "Preparation time before workout starts, e.g. 5s or 5 (default 0)")
+	fs.Var(&prep, "prep", "Preparation time before workout starts, e.g. 5s or 5 (default 5s)")
 
 	fs.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>]\n\n")

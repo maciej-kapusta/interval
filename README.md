@@ -13,7 +13,6 @@ A command-line interval training timer written in Go with live terminal progress
 ### Prerequisites
 
 - Go 1.27 or newer
-- For WAV audio playback, one of `aplay`, `paplay`, or `pw-play` on `PATH` (otherwise falls back to the terminal bell `\a`)
 
 ### Build the binary
 
@@ -49,7 +48,7 @@ go test -v ./...
 | `-rounds` | Yes | — | Number of workout rounds (must be `> 0`) |
 | `-work` | Yes | — | Work duration per round, e.g. `30s`, `1m30s`, or `30` (must be `> 0`) |
 | `-rest` | No | `0` | Rest duration between rounds (e.g. `15s` or `15`) |
-| `-prep` | No | `0` | Preparation time before workout starts (e.g. `5s` or `5`) |
+| `-prep` | No | `5s` | Preparation time before workout starts (e.g. `5s` or `5`) |
 
 ### Examples
 
@@ -59,7 +58,7 @@ go test -v ./...
 ./interval -rounds 5 -work 30s -rest 15s -prep 5s
 ```
 
-3 rounds of 45s work with no rest or prep:
+3 rounds of 45s work with no rest and default 5s prep:
 
 ```bash
 ./interval -rounds 3 -work 45

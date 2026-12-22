@@ -33,13 +33,23 @@ func TestParseArgs(t *testing.T) {
 		}
 	})
 
-	t.Run("missing optional flags default to zero", func(t *testing.T) {
+	t.Run("optional flags use expected defaults", func(t *testing.T) {
 		cfg, err := parseArgs([]string{"-rounds", "4", "-work", "20s"})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if cfg.Rounds != 4 || cfg.Work != 20*time.Second || cfg.Rest != 0 || cfg.Prep != 0 {
+		if cfg.Rounds != 4 || cfg.Work != 20*time.Second || cfg.Rest != 0 || cfg.Prep != 5*time.Second {
 			t.Fatalf("unexpected config: %+v", cfg)
+		}
+	})
+
+	t.Run("prep can be explicitly set to zero", func(t *testing.T) {
+		cfg, err := parseArgs([]string{"-rounds", "4", "-work", "20s", "-prep", "0"})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if cfg.Prep != 0 {
+			t.Fatalf("expected prep 0, got %s", cfg.Prep)
 		}
 	})
 
