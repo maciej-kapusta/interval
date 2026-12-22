@@ -13,7 +13,7 @@ A command-line interval training timer written in Go with live terminal progress
 ### Prerequisites
 
 - Go 1.27 or newer
-- For WAV audio playback (`-sound auto` / `-sound beep`), one of `aplay`, `paplay`, or `pw-play` on `PATH` (otherwise `auto` falls back to the terminal bell `\a`)
+- For WAV audio playback, one of `aplay`, `paplay`, or `pw-play` on `PATH` (otherwise falls back to the terminal bell `\a`)
 
 ### Build the binary
 
@@ -39,7 +39,7 @@ go test -v ./...
 ## Usage
 
 ```bash
-./interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>] [-sound <mode>]
+./interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>]
 ```
 
 ### Flags
@@ -50,7 +50,6 @@ go test -v ./...
 | `-work` | Yes | — | Work duration per round, e.g. `30s`, `1m30s`, or `30` (must be `> 0`) |
 | `-rest` | No | `0` | Rest duration between rounds (e.g. `15s` or `15`) |
 | `-prep` | No | `0` | Preparation time before workout starts (e.g. `5s` or `5`) |
-| `-sound` | No | `auto` | Sound mode: `auto`, `beep`, `bell`, or `none` |
 
 ### Examples
 
@@ -60,8 +59,8 @@ go test -v ./...
 ./interval -rounds 5 -work 30s -rest 15s -prep 5s
 ```
 
-3 rounds of 45s work with no rest or prep, muted:
+3 rounds of 45s work with no rest or prep:
 
 ```bash
-./interval -rounds 3 -work 45 -sound none
+./interval -rounds 3 -work 45
 ```

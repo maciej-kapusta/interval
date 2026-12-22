@@ -24,16 +24,14 @@ const (
 type Renderer struct {
 	out        io.Writer
 	cfg        Config
-	soundDesc  string
 	linesDrawn int
 }
 
 // NewRenderer creates a terminal UI renderer.
-func NewRenderer(out io.Writer, cfg Config, soundDesc string) *Renderer {
+func NewRenderer(out io.Writer, cfg Config) *Renderer {
 	return &Renderer{
-		out:       out,
-		cfg:       cfg,
-		soundDesc: soundDesc,
+		out: out,
+		cfg: cfg,
 	}
 }
 
@@ -66,9 +64,9 @@ func (r *Renderer) Render(st State) {
 
 func (r *Renderer) buildLines(st State) []string {
 	header := fmt.Sprintf(
-		"%sInterval Timer%s  %srounds:%d  work:%s  rest:%s  prep:%s  sound:%s%s",
+		"%sInterval Timer%s  %srounds:%d  work:%s  rest:%s  prep:%s%s",
 		ansiBold, ansiReset,
-		ansiDim, r.cfg.Rounds, formatShortDur(r.cfg.Work), formatShortDur(r.cfg.Rest), formatShortDur(r.cfg.Prep), r.soundDesc, ansiReset,
+		ansiDim, r.cfg.Rounds, formatShortDur(r.cfg.Work), formatShortDur(r.cfg.Rest), formatShortDur(r.cfg.Prep), ansiReset,
 	)
 
 	phaseColor := phaseColorCode(st.Phase)

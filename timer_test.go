@@ -40,9 +40,6 @@ func TestParseArgs(t *testing.T) {
 		if cfg.Rounds != 4 || cfg.Work != 20*time.Second || cfg.Rest != 0 || cfg.Prep != 0 {
 			t.Fatalf("unexpected config: %+v", cfg)
 		}
-		if cfg.Sound != "auto" {
-			t.Fatalf("expected default sound auto, got %q", cfg.Sound)
-		}
 	})
 
 	t.Run("supports duration strings and plain seconds", func(t *testing.T) {
@@ -52,12 +49,6 @@ func TestParseArgs(t *testing.T) {
 		}
 		if cfg.Work != 45*time.Second || cfg.Rest != 15*time.Second || cfg.Prep != time.Minute {
 			t.Fatalf("unexpected durations: %+v", cfg)
-		}
-	})
-
-	t.Run("invalid sound mode fails", func(t *testing.T) {
-		if _, err := parseArgs([]string{"-rounds", "2", "-work", "30s", "-sound", "loud"}); err == nil {
-			t.Fatal("expected error for invalid -sound")
 		}
 	})
 }

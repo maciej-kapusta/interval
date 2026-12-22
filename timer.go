@@ -6,14 +6,30 @@ import (
 )
 
 // Phase represents the current stage of the interval workout.
-type Phase string
+type Phase int
 
 const (
-	PhasePrep Phase = "PREPARE"
-	PhaseWork Phase = "WORK"
-	PhaseRest Phase = "REST"
-	PhaseDone Phase = "DONE"
+	PhasePrep Phase = iota
+	PhaseWork
+	PhaseRest
+	PhaseDone
 )
+
+// String returns the human-readable name of the phase.
+func (p Phase) String() string {
+	switch p {
+	case PhasePrep:
+		return "PREPARE"
+	case PhaseWork:
+		return "WORK"
+	case PhaseRest:
+		return "REST"
+	case PhaseDone:
+		return "DONE"
+	default:
+		return "UNKNOWN"
+	}
+}
 
 // Cue represents an audio/visual event during the workout.
 type Cue int
@@ -31,7 +47,6 @@ type Config struct {
 	Work   time.Duration
 	Rest   time.Duration
 	Prep   time.Duration
-	Sound  string
 }
 
 // Step is a single timed segment in the workout schedule.
