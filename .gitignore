@@ -1,0 +1,8 @@
+# Compiled binary
+/interval
+*.exe
+
+# Go test and coverage output
+*.test
+*.out
+coverage.txt
