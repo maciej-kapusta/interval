@@ -3,11 +3,8 @@ package main
 import (
 	"fmt"
 	"io"
-	"os"
 	"strings"
 	"time"
-
-	"golang.org/x/sys/unix"
 )
 
 const (
@@ -42,15 +39,7 @@ func NewRenderer(out io.Writer, cfg Config) *Renderer {
 		out: out,
 		cfg: cfg,
 		termSize: func() (int, int, bool) {
-			f, ok := out.(*os.File)
-			if !ok {
-				return 0, 0, false
-			}
-			ws, err := unix.IoctlGetWinsize(int(f.Fd()), unix.TIOCGWINSZ)
-			if err != nil {
-				return 0, 0, false
-			}
-			return int(ws.Col), int(ws.Row), true
+			return getTerminalSize(out)
 		},
 	}
 }

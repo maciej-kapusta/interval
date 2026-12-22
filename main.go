@@ -82,24 +82,31 @@ func parseArgs(args []string) (Config, error) {
 }
 
 func main() {
+	os.Exit(run())
+}
+
+func run() int {
 	cfg, err := parseArgs(os.Args[1:])
 	if err != nil {
 		if !errors.Is(err, flag.ErrHelp) {
 			fmt.Fprintf(os.Stderr, "error: %v\n\n", err)
 			fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>]\n")
 		}
-		os.Exit(2)
+		return 2
 	}
 
 	player, err := NewPlayer()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		os.Exit(1)
+		return 1
 	}
 	defer player.Close()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	inhibitor := StartInhibitor()
+	defer inhibitor.Stop()
 
 	renderer := NewRenderer(os.Stdout, cfg)
 	renderer.Start()
@@ -108,10 +115,11 @@ func main() {
 	err = Run(ctx, cfg, renderer.Render, player.Play)
 	if errors.Is(err, context.Canceled) {
 		fmt.Println("\nWorkout cancelled.")
-		os.Exit(130)
+		return 130
 	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "\nerror: %v\n", err)
-		os.Exit(1)
+		return 1
 	}
+	return 0
 }

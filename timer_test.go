@@ -186,3 +186,20 @@ func TestRendererBigClock(t *testing.T) {
 		t.Fatalf("expected compact clock 00:25, got:\n%s", smallOut.String())
 	}
 }
+
+func TestInhibitorSpecs(t *testing.T) {
+	foundAll := func(name string) (string, error) { return "/usr/bin/" + name, nil }
+
+	linuxSpecs := inhibitorSpecs("linux", foundAll)
+	if len(linuxSpecs) != 2 {
+		t.Fatalf("expected 2 linux inhibitors, got %d", len(linuxSpecs))
+	}
+	if linuxSpecs[0].name != "systemd-inhibit" || linuxSpecs[1].name != "gnome-session-inhibit" {
+		t.Fatalf("unexpected linux inhibitors: %+v", linuxSpecs)
+	}
+
+	darwinSpecs := inhibitorSpecs("darwin", foundAll)
+	if len(darwinSpecs) != 1 || darwinSpecs[0].name != "caffeinate" {
+		t.Fatalf("unexpected darwin inhibitors: %+v", darwinSpecs)
+	}
+}

@@ -1,10 +1,8 @@
 package main
 
 import (
-	"bytes"
 	"embed"
 	"fmt"
-	"os/exec"
 )
 
 //go:generate go run ./cmd/gen-sounds
@@ -12,45 +10,43 @@ import (
 //go:embed assets/*.wav
 var soundAssets embed.FS
 
-// Player plays embedded audio cues via a system audio player (piped over stdin,
-// no temporary files) or falls back to the terminal bell.
+// Player plays embedded audio cues in-process using the platform audio library
+// or falls back to the terminal bell.
 type Player struct {
-	cmdName string
+	backend platformBackend
 	cues    map[Cue][]byte
 }
 
-// NewPlayer loads embedded WAV cues and selects an available system audio player,
-// falling back to the terminal bell (\a) if none is found.
+// NewPlayer loads embedded WAV cues and initializes the in-process audio backend.
 func NewPlayer() (*Player, error) {
 	p := &Player{
-		cmdName: findAudioPlayer(),
-		cues:    make(map[Cue][]byte),
+		cues: make(map[Cue][]byte),
 	}
 
-	if p.cmdName != "" {
-		if err := p.loadEmbeddedCues(); err != nil {
-			return nil, err
-		}
+	if err := p.loadEmbeddedCues(); err != nil {
+		return nil, err
 	}
 
+	p.backend = initPlatformBackend()
 	return p, nil
 }
 
-// Close is a no-op since all audio assets are embedded in memory.
-func (p *Player) Close() {}
+// Close releases platform audio resources.
+func (p *Player) Close() {
+	if p == nil || p.backend == nil {
+		return
+	}
+	p.backend.Close()
+}
 
 // Play triggers an audio cue. CueDone waits for playback to finish before returning.
 func (p *Player) Play(cue Cue) {
 	data, ok := p.cues[cue]
-	if !ok || p.cmdName == "" {
+	if !ok || p.backend == nil {
 		fmt.Print("\a")
 		return
 	}
-	if cue == CueDone {
-		playBytes(p.cmdName, data)
-		return
-	}
-	go playBytes(p.cmdName, data)
+	p.backend.Play(cue, data)
 }
 
 func (p *Player) loadEmbeddedCues() error {
@@ -71,26 +67,7 @@ func (p *Player) loadEmbeddedCues() error {
 	return nil
 }
 
-func findAudioPlayer() string {
-	for _, candidate := range []string{"aplay", "paplay", "pw-play"} {
-		if path, err := exec.LookPath(candidate); err == nil && path != "" {
-			return candidate
-		}
-	}
-	return ""
-}
-
-func playBytes(cmdName string, data []byte) {
-	var args []string
-	switch cmdName {
-	case "aplay":
-		args = []string{"-q", "-"}
-	case "pw-play":
-		args = []string{"-"}
-	case "paplay":
-		args = nil
-	}
-	cmd := exec.Command(cmdName, args...)
-	cmd.Stdin = bytes.NewReader(data)
-	_ = cmd.Run()
+type platformBackend interface {
+	Play(cue Cue, wavData []byte)
+	Close()
 }
