@@ -15,17 +15,29 @@ func TestParseArgs(t *testing.T) {
 	})
 
 	t.Run("zero rounds fails", func(t *testing.T) {
-		if _, err := parseArgs([]string{"-rounds", "0"}); err == nil {
+		if _, err := parseArgs([]string{"-rounds", "0", "-work", "30s"}); err == nil {
 			t.Fatal("expected error when -rounds is 0")
 		}
 	})
 
+	t.Run("missing work fails", func(t *testing.T) {
+		if _, err := parseArgs([]string{"-rounds", "4"}); err == nil {
+			t.Fatal("expected error when -work is missing")
+		}
+	})
+
+	t.Run("zero work fails", func(t *testing.T) {
+		if _, err := parseArgs([]string{"-rounds", "4", "-work", "0"}); err == nil {
+			t.Fatal("expected error when -work is 0")
+		}
+	})
+
 	t.Run("missing optional flags default to zero", func(t *testing.T) {
-		cfg, err := parseArgs([]string{"-rounds", "4"})
+		cfg, err := parseArgs([]string{"-rounds", "4", "-work", "20s"})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if cfg.Rounds != 4 || cfg.Work != 0 || cfg.Rest != 0 || cfg.Prep != 0 {
+		if cfg.Rounds != 4 || cfg.Work != 20*time.Second || cfg.Rest != 0 || cfg.Prep != 0 {
 			t.Fatalf("unexpected config: %+v", cfg)
 		}
 		if cfg.Sound != "auto" {
@@ -44,7 +56,7 @@ func TestParseArgs(t *testing.T) {
 	})
 
 	t.Run("invalid sound mode fails", func(t *testing.T) {
-		if _, err := parseArgs([]string{"-rounds", "2", "-sound", "loud"}); err == nil {
+		if _, err := parseArgs([]string{"-rounds", "2", "-work", "30s", "-sound", "loud"}); err == nil {
 			t.Fatal("expected error for invalid -sound")
 		}
 	})

@@ -55,13 +55,13 @@ func parseArgs(args []string) (Config, error) {
 	var sound string
 
 	fs.IntVar(&rounds, "rounds", 0, "Number of workout rounds (mandatory, > 0)")
-	fs.Var(&work, "work", "Work duration per round, e.g. 30s or 30 (default 0)")
+	fs.Var(&work, "work", "Work duration per round, e.g. 30s or 30 (mandatory, > 0)")
 	fs.Var(&rest, "rest", "Rest duration between rounds, e.g. 15s or 15 (default 0)")
 	fs.Var(&prep, "prep", "Preparation time before workout starts, e.g. 5s or 5 (default 0)")
 	fs.StringVar(&sound, "sound", "auto", "Sound mode: auto, beep, bell, or none")
 
 	fs.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> [-work <dur>] [-rest <dur>] [-prep <dur>] [-sound <mode>]\n\n")
+		fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>] [-sound <mode>]\n\n")
 		fs.PrintDefaults()
 	}
 
@@ -70,6 +70,9 @@ func parseArgs(args []string) (Config, error) {
 	}
 	if rounds <= 0 {
 		return Config{}, errors.New("-rounds is mandatory and must be greater than 0")
+	}
+	if work.value <= 0 {
+		return Config{}, errors.New("-work is mandatory and must be greater than 0")
 	}
 	switch sound {
 	case "auto", "beep", "bell", "none":
@@ -91,7 +94,7 @@ func main() {
 	if err != nil {
 		if !errors.Is(err, flag.ErrHelp) {
 			fmt.Fprintf(os.Stderr, "error: %v\n\n", err)
-			fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> [-work <dur>] [-rest <dur>] [-prep <dur>] [-sound <mode>]\n")
+			fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>] [-sound <mode>]\n")
 		}
 		os.Exit(2)
 	}
