@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"strings"
 	"testing"
 	"time"
 )
@@ -148,5 +149,40 @@ func TestRunCompletesAndCancels(t *testing.T) {
 	cancel()
 	if err := Run(ctx, cfg, nil, nil); err == nil {
 		t.Fatal("expected error on cancelled context")
+	}
+}
+
+func TestRendererBigClock(t *testing.T) {
+	cfg := Config{Rounds: 2, Work: 30 * time.Second}
+	st := State{
+		Phase:          PhaseWork,
+		Round:          1,
+		TotalRounds:    2,
+		StepRemaining:  25 * time.Second,
+		StepTotal:      30 * time.Second,
+		TotalRemaining: 55 * time.Second,
+		TotalDuration:  60 * time.Second,
+	}
+
+	var bigOut bytes.Buffer
+	bigR := NewRenderer(&bigOut, cfg)
+	bigR.termSize = func() (int, int, bool) { return 80, 24, true }
+	bigR.Render(st)
+	if strings.Contains(bigOut.String(), "Time Left:") {
+		t.Fatalf("expected big block clock without compact 'Time Left:' line, got:\n%s", bigOut.String())
+	}
+	if !strings.Contains(bigOut.String(), "█   █") {
+		t.Fatalf("expected big block digits for 80x24 terminal, got:\n%s", bigOut.String())
+	}
+
+	var smallOut bytes.Buffer
+	smallR := NewRenderer(&smallOut, cfg)
+	smallR.termSize = func() (int, int, bool) { return 40, 12, true }
+	smallR.Render(st)
+	if !strings.Contains(smallOut.String(), "Time Left:") {
+		t.Fatalf("expected compact 'Time Left:' layout for 40x12 terminal, got:\n%s", smallOut.String())
+	}
+	if !strings.Contains(smallOut.String(), "00:25") {
+		t.Fatalf("expected compact clock 00:25, got:\n%s", smallOut.String())
 	}
 }
