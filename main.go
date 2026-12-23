@@ -53,14 +53,16 @@ func parseArgs(args []string) (Config, error) {
 	var rounds int
 	var work, rest durationFlag
 	prep := durationFlag{value: 5 * time.Second}
+	var keepAwake bool
 
 	fs.IntVar(&rounds, "rounds", 0, "Number of workout rounds (mandatory, > 0)")
 	fs.Var(&work, "work", "Work duration per round, e.g. 30s or 30 (mandatory, > 0)")
 	fs.Var(&rest, "rest", "Rest duration between rounds, e.g. 15s or 15 (default 0)")
 	fs.Var(&prep, "prep", "Preparation time before workout starts, e.g. 5s or 5 (default 5s)")
+	fs.BoolVar(&keepAwake, "keep-awake", false, "Prevent system sleep and screensaver while running")
 
 	fs.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>]\n\n")
+		fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>] [-keep-awake]\n\n")
 		fs.PrintDefaults()
 	}
 
@@ -75,10 +77,11 @@ func parseArgs(args []string) (Config, error) {
 	}
 
 	return Config{
-		Rounds: rounds,
-		Work:   work.value,
-		Rest:   rest.value,
-		Prep:   prep.value,
+		Rounds:    rounds,
+		Work:      work.value,
+		Rest:      rest.value,
+		Prep:      prep.value,
+		KeepAwake: keepAwake,
 	}, nil
 }
 
@@ -91,7 +94,7 @@ func run() int {
 	if err != nil {
 		if !errors.Is(err, flag.ErrHelp) {
 			fmt.Fprintf(os.Stderr, "error: %v\n\n", err)
-			fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>]\n")
+			fmt.Fprintf(os.Stderr, "Usage: interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>] [-keep-awake]\n")
 		}
 		return 2
 	}
@@ -106,8 +109,10 @@ func run() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	inhibitor := StartInhibitor()
-	defer inhibitor.Stop()
+	if cfg.KeepAwake {
+		inhibitor := StartInhibitor()
+		defer inhibitor.Stop()
+	}
 
 	renderer := NewRenderer(os.Stdout, cfg)
 	renderer.Start()

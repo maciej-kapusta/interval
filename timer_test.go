@@ -38,8 +38,18 @@ func TestParseArgs(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if cfg.Rounds != 4 || cfg.Work != 20*time.Second || cfg.Rest != 0 || cfg.Prep != 5*time.Second {
+		if cfg.Rounds != 4 || cfg.Work != 20*time.Second || cfg.Rest != 0 || cfg.Prep != 5*time.Second || cfg.KeepAwake {
 			t.Fatalf("unexpected config: %+v", cfg)
+		}
+	})
+
+	t.Run("keep-awake flag enables inhibitor", func(t *testing.T) {
+		cfg, err := parseArgs([]string{"-rounds", "4", "-work", "20s", "-keep-awake"})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !cfg.KeepAwake {
+			t.Fatal("expected KeepAwake to be true")
 		}
 	})
 

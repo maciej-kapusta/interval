@@ -38,7 +38,7 @@ go test -v ./...
 ## Usage
 
 ```bash
-./interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>]
+./interval -rounds <n> -work <dur> [-rest <dur>] [-prep <dur>] [-keep-awake]
 ```
 
 ### Flags
@@ -49,6 +49,7 @@ go test -v ./...
 | `-work` | Yes | — | Work duration per round, e.g. `30s`, `1m30s`, or `30` (must be `> 0`) |
 | `-rest` | No | `0` | Rest duration between rounds (e.g. `15s` or `15`) |
 | `-prep` | No | `5s` | Preparation time before workout starts (e.g. `5s` or `5`) |
+| `-keep-awake` | No | `false` | Prevent system sleep and screensaver while running |
 
 ### Examples
 

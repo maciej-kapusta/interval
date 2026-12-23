@@ -43,10 +43,11 @@ const (
 
 // Config holds the user-provided workout configuration.
 type Config struct {
-	Rounds int
-	Work   time.Duration
-	Rest   time.Duration
-	Prep   time.Duration
+	Rounds    int
+	Work      time.Duration
+	Rest      time.Duration
+	Prep      time.Duration
+	KeepAwake bool
 }
 
 // Step is a single timed segment in the workout schedule.
